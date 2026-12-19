@@ -1,0 +1,16 @@
+{
+  "--install --add-users` from a sites folder (dev, test, sandboxes, demos):": "--install --add-users` من مجلد مواقع (dev وtest وsandboxes وdemos):",
+  ", all made up); `--dist": "، وكلها مختلقة)؛ و`--dist",
+  "` adds the API docs step pack @webship-js/swagger-ui-steps, the accounts and a first feature to the demo's tests; `--run` runs the suite.": "` يضيف حزمة خطوات صفحة التوثيق @webship-js/swagger-ui-steps والحسابات وأول ميزة إلى اختبارات العرض؛ و`--run` يشغّل مجموعة الاختبارات.",
+  "` says where the page is; `--operations` lists the operations, `--info` the release, `--dist": "` يبيّن مكان الصفحة؛ و`--operations` يسرد العمليات، و`--info` الإصدار، و`--dist",
+  "` serves another release of the page.": "` يقدّم إصدارًا آخر من الصفحة.",
+  "` switches it, `--add-users` / `--cancel-users` the accounts.": "` يبدّله، و`--add-users` / `--cancel-users` للحسابات.",
+  "`--add-users` gives the API the accounts administrator, editor and viewer (the workspace's password, API keys demo-key-": "`--add-users` يمنح الواجهة البرمجية الحسابات administrator وeditor وviewer (بكلمة مرور مساحة العمل، ومفاتيح demo-key-",
+  "`bash cmd-tools-swagger-ui.sh": "`bash cmd-tools-swagger-ui.sh",
+  "`bash cmd-tools-testing.sh": "`bash cmd-tools-testing.sh",
+  "An API docs demo is built with `bash cmd-swagger-ui-project.sh": "يُبنى عرض صفحة التوثيق بالأمر `bash cmd-swagger-ui-project.sh",
+  "and tokens demo-token-": "ورموز demo-token-",
+  "the Library API (OpenAPI 3.1: books, authors, an API key, a bearer token, basic auth) and the Notes API (OpenAPI 3.0: a server variable, a form, a file upload), at https://": "واجهة المكتبة (OpenAPI 3.1: كتب ومؤلفون ومفتاح واجهة ورمز حامل ومصادقة أساسية) وواجهة الملاحظات (OpenAPI 3.0: متغير خادم ونموذج ورفع ملف)، على https://",
+  "API docs page": "صفحة توثيق الواجهة البرمجية",
+  "An API docs demo builder (the docs page of most OpenAPI services), its check tool, and the API docs step pack in its tests": "منشئ عرض لصفحة توثيق الواجهة البرمجية (صفحة التوثيق لمعظم خدمات OpenAPI)، وأداة فحصه، وحزمة خطوات صفحة التوثيق في اختباراته"
+}
