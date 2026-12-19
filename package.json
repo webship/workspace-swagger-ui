@@ -1,0 +1,111 @@
+{
+  "name": "@webship.co/workspace-swagger-ui",
+  "version": "1.0.0",
+  "description": "The API docs page for Webship Workspace: the API docs demo builder (`cmd-swagger-ui-project.sh`: the docs page most OpenAPI services serve, Swagger UI from npm, for two small made-up APIs with their accounts), its check tool (`cmd-tools-swagger-ui.sh`: where the page is, the operations, the release of the page and another one, the accounts), the API docs step pack wired into the demo's tests, and its AI items in their folders: two agents, a skill, a command and two prompts.",
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "license": "ISC",
+  "funding": {
+    "type": "individual",
+    "url": "https://webship.co/sponsor"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/webship/workspace-swagger-ui.git"
+  },
+  "files": [
+    "dist/src",
+    "ai",
+    "commands",
+    "features",
+    "scripts",
+    "testing",
+    "README.md",
+    "i18n",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "npm run build",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "i18n": "node ${WORKSPACE_APP:-node_modules/@webship.co/workspace/core/workspace-app}/i18n-extract.mts --dir ."
+  },
+  "workspacePlugin": {
+    "name": "swagger-ui",
+    "label": "API docs page",
+    "summary": "An API docs demo builder (the docs page of most OpenAPI services), its check tool, and the API docs step pack in its tests",
+    "needs": [
+      [
+        "dev",
+        "test",
+        "sandboxes",
+        "demos"
+      ],
+      "ai-agents",
+      "ai-skills",
+      "ai-commands",
+      "ai-prompts"
+    ],
+    "commands": {
+      "types": [
+        "sites"
+      ],
+      "workspaces": [
+        "dev",
+        "test",
+        "sandboxes",
+        "demos"
+      ],
+      "files": [
+        "commands/cmd-swagger-ui-project.sh",
+        "commands/cmd-tools-swagger-ui.sh"
+      ]
+    },
+    "scripts": {
+      "functions": [
+        "scripts/functions/fun-swagger-ui.sh"
+      ],
+      "args": [
+        "scripts/args/arg-swagger-ui.sh",
+        "scripts/args/arg-swagger-ui-tool.sh"
+      ],
+      "machine": [
+        "testing/site.feature"
+      ]
+    },
+    "ai": {
+      "agents": [
+        "ai/agents/swagger-ui-site-builder.md",
+        "ai/agents/swagger-ui-tester.md"
+      ],
+      "skills": [
+        "ai/skills/swagger-ui-scenarios"
+      ],
+      "commands": [
+        "ai/commands/swagger-ui-test.md"
+      ],
+      "prompts": [
+        "ai/prompts/swagger-ui-build-and-test.md",
+        "ai/prompts/swagger-ui-api-recipes.md"
+      ]
+    },
+    "features": [
+      "features/swagger-ui.feature"
+    ],
+    "translations": {
+      "ar": "i18n/ar.json"
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@webship.co/workspace-plugin-api": "^1.0.16",
+    "typescript": "^5.9.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
