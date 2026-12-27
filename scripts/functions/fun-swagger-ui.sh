@@ -154,14 +154,14 @@ function swagger_ui_get() {
   ddev exec "curl -fsS 'http://127.0.0.1:8080$1'" < /dev/null ;
 }
 
-# Wait until the demo answers (the first start installs the docs page from npm). Run in the project folder.
+# Wait until the demo answers (the first start installs the docs page from npm): curl asks again every two seconds
+# until it answers, for up to plugin_swagger_ui_wait seconds (core/config/plugin.swagger-ui.settings.yml, 120 by
+# default). Run in the project folder.
 function swagger_ui_wait() {
-  local i ;
-  for i in $(seq 1 60) ; do
-    swagger_ui_get /health > /dev/null 2>&1 && return 0 ;
-    sleep 2 ;
-  done
-  echo "The API docs demo did not answer: ddev logs -s web shows why." ;
+  local limit="${plugin_swagger_ui_wait:-120}" ;
+  [[ "${limit}" =~ ^[1-9][0-9]*$ ]] || limit=120 ;
+  ddev exec "curl -fsS -o /dev/null --retry ${limit} --retry-delay 2 --retry-all-errors --retry-max-time ${limit} --max-time 10 'http://127.0.0.1:8080/health'" < /dev/null > /dev/null 2>&1 && return 0 ;
+  echo "The API docs demo did not answer within ${limit} s: ddev logs -s web shows why." ;
   return 1 ;
 }
 
@@ -184,19 +184,19 @@ function swagger_ui_build() {
   cd ${WORKSPACE_ROOT}/${doc_name} || exit 1 ;
 
   # A project of the same name goes first, with its containers and volumes.
-  drop_database ;
+  swagger_ui_ddev_locked drop_database ;
   rm -rf "${PROJECT_NAME}" ;
   mkdir -p "${PROJECT_NAME}/site" ;
   cd "${project_path}" || exit 1 ;
 
   # A generic project: the web container runs no web server of its own; the router sends the project's address to the
   # demo.
-  ddev config --project-type=generic --webserver-type=generic --docroot="" --project-name=${PROJECT_NAME} \
+  swagger_ui_ddev_locked ddev config --project-type=generic --webserver-type=generic --docroot="" --project-name=${PROJECT_NAME} \
     --omit-containers=db --nodejs-version=$(ddev_nodejs_version) < /dev/null || exit 1 ;
   swagger_ui_write_ddev_config "${project_path}" "${host}" || exit 1 ;
   set_swagger_ui_users ;
   swagger_ui_write_accounts "${project_path}" none ;
-  ddev_up start -y < /dev/null || exit 1 ;
+  swagger_ui_ddev_locked ddev_up start -y < /dev/null || exit 1 ;
 
   if [ "${INSTALL}" == 'yes' ] ; then
     echo "The API docs demo of ${SWAGGER_UI_STEPS_PACKAGE}." ;
@@ -297,7 +297,7 @@ function swagger_ui_tool() {
   fi
 
   if ! ddev describe -j 2>/dev/null | grep -q '"status":"running"' ; then
-    ddev start -y < /dev/null || exit 1 ;
+    swagger_ui_ddev_locked ddev start -y < /dev/null || exit 1 ;
   fi
   swagger_ui_wait > /dev/null || { echo "The API docs demo of ${PROJECT_NAME} is not answering: ddev logs -s web shows why." ; exit 1 ; } ;
 
@@ -436,3 +436,29 @@ PYEOF
   fi
 }
 function testing_configure_swagger-ui() { testing_configure_swagger_ui "$@" ; }
+
+# One ddev config, start, restart or delete at a time on this machine: each one can recreate DDEV's shared router,
+# and two at once can leave it removed, taking every *.ddev.site address down. The lock is the one the dashboard and
+# the core's ddev wrapper hold (WORKSPACE_DDEV_LOCK names another file); a caller that holds it already says so with
+# DDEV_ROUTER_LOCK_HELD, and then it is not taken again. The wait for it is plugin_swagger_ui_lock_wait seconds
+# (core/config/plugin.swagger-ui.settings.yml, 1800 by default). With no flock on the machine the command runs as before.
+function swagger_ui_ddev_locked() {
+  local lock="${WORKSPACE_DDEV_LOCK:-${WORKSPACE_ROOT}/.ddev-router.lock}" wait="${plugin_swagger_ui_lock_wait:-1800}" fd rc ;
+  [[ "${wait}" =~ ^[0-9]+$ ]] || wait=1800 ;
+  if [ -n "${DDEV_ROUTER_LOCK_HELD:-}" ] || ! command -v flock > /dev/null 2>&1 || ! { exec {fd}>> "${lock}" ; } 2> /dev/null ; then
+    "$@" ;
+    return $? ;
+  fi
+  if ! flock -x -n "${fd}" ; then
+    echo "Waiting for another ddev config or start on this machine to finish (${lock})." ;
+    if ! flock -x -w "${wait}" "${fd}" ; then
+      exec {fd}>&- ;
+      echo "The ddev lock ${lock} was not free after ${wait} s." ;
+      return 1 ;
+    fi
+  fi
+  ( exec {fd}>&- ; export DDEV_ROUTER_LOCK_HELD=1 ; "$@" ) ;
+  rc=$? ;
+  exec {fd}>&- ;
+  return ${rc} ;
+}
