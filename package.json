@@ -1,6 +1,6 @@
 {
   "name": "@webship.co/workspace-swagger-ui",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "The API docs page for Webship Workspace: the API docs demo builder (`cmd-swagger-ui-project.sh`: the docs page most OpenAPI services serve, Swagger UI from npm, for two small made-up APIs with their accounts), its check tool (`cmd-tools-swagger-ui.sh`: where the page is, the operations, the release of the page and another one, the accounts), the API docs step pack wired into the demo's tests, and its AI items in their folders: two agents, a skill, a command and two prompts.",
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",
