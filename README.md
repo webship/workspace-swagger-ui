@@ -141,6 +141,12 @@ bash cmd-swagger-ui-project.sh swaggeruibare                                    
 The page answers at `https://swaggeruisite.ddev.site` (the address box of the top bar at `/explore`). A project of the
 same name is deleted first. A build takes about a minute.
 
+`ddev config`, `ddev start` and `ddev restart` run one at a time on the machine: the builder and its tool hold the
+lock the dashboard and the core's ddev wrapper hold (`.ddev-router.lock` in the workspace folder; `WORKSPACE_DDEV_LOCK`
+names another file), so two builds never recreate DDEV's router at once. The builder waits for the demo by asking it
+again, not by sleeping. Two optional keys in `core/config/plugin.swagger-ui.settings.yml` set how long: `wait` (the
+seconds it waits for the demo to answer, 120 by default) and `lock_wait` (the seconds it waits for the lock, 1800).
+
 | API | What it has |
 | --- | --- |
 | Library API (OpenAPI 3.1), `/openapi/library.json` | Books and authors under `/api/v1` and `/api/v2` (two servers); an API key (`X-API-Key`), a bearer token, basic auth; writes for editors and administrators, deletes for administrators; a deprecated operation |
